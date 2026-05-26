@@ -77,6 +77,10 @@ function render() {
   ctx.fillStyle = CATPPUCCIN.mauve;
   ctx.fillRect(0, 0, width, headerHeight);
 
+  ctx.font = `${Math.min(cellWidth, cellHeight) * 0.3}px ${CATPPUCCIN.text}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
   for (let row = 0; row < GRID_SIZE; row++) {
     for (let col = 0; col < GRID_SIZE; col++) {
       const colorIndex = row * GRID_SIZE + col;
@@ -86,6 +90,13 @@ function render() {
         headerHeight + row * cellHeight,
         cellWidth + 1,
         cellHeight + 1
+      );
+
+      ctx.fillStyle = CATPPUCCIN.base;
+      ctx.fillText(
+        colorIndex.toString(),
+        col * cellWidth + cellWidth / 2,
+        headerHeight + row * cellHeight + cellHeight / 2
       );
     }
   }
