@@ -1,5 +1,9 @@
+import { Component } from './component';
+
 const canvas = document.getElementById('ui-canvas') as HTMLCanvasElement;
 const ctx = canvas.getContext('2d')!;
+
+let components: Component[] = [];
 
 const HEADER_HEIGHT_PERCENT = 0.15;
 const GRID_SIZE = 12;
@@ -55,6 +59,10 @@ function initSectionColors() {
       idx++;
     }
   }
+
+  const WHITE = 0xffffffff;
+  const BLACK = 0x000000ff;
+  components.push(new Component(2, 3, 5, 5, WHITE, BLACK));
 }
 
 function resizeCanvas() {
@@ -99,6 +107,12 @@ function render() {
         headerHeight + row * cellHeight + cellHeight / 2
       );
     }
+  }
+
+  for (const component of components) {
+    const x = component.col * cellWidth;
+    const y = headerHeight + component.row * cellHeight;
+    component.render(ctx, x, y, cellWidth, cellHeight);
   }
 }
 
