@@ -1,60 +1,97 @@
-import './style.css'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import { setupCounter } from './counter.ts'
+const canvas = document.getElementById('ui-canvas') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d')!;
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+const HEADER_HEIGHT_PERCENT = 0.15;
+const GRID_SIZE = 12;
 
-<div class="ticks"></div>
+const CATPPUCCIN = {
+  base: '#1e1e2e',
+  surface0: '#313244',
+  surface1: '#45475a',
+  surface2: '#585b70',
+  overlay0: '#6c7086',
+  overlay1: '#7f849c',
+  overlay2: '#9399b2',
+  subtext0: '#a6adc8',
+  subtext1: '#bac2de',
+  text: '#cdd6f4',
+  rosewater: '#f5e0dc',
+  flamingo: '#f2cdcd',
+  pink: '#f5c2e7',
+  mauve: '#cba6f7',
+  red: '#f38ba8',
+  maroon: '#eba0ac',
+  peach: '#fab387',
+  yellow: '#f9e2af',
+  green: '#a6e3a1',
+  teal: '#94e2d5',
+  sky: '#89dceb',
+  sapphire: '#74c7ec',
+  blue: '#89b4fa',
+  lavender: '#b4befe',
+};
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+const SECTION_COLORS: string[] = [];
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+function initSectionColors() {
+  const palette = [
+    CATPPUCCIN.red,
+    CATPPUCCIN.peach,
+    CATPPUCCIN.yellow,
+    CATPPUCCIN.green,
+    CATPPUCCIN.teal,
+    CATPPUCCIN.sky,
+    CATPPUCCIN.sapphire,
+    CATPPUCCIN.blue,
+    CATPPUCCIN.lavender,
+    CATPPUCCIN.pink,
+    CATPPUCCIN.mauve,
+    CATPPUCCIN.flamingo,
+  ];
+  let idx = 0;
+  for (let row = 0; row < GRID_SIZE; row++) {
+    for (let col = 0; col < GRID_SIZE; col++) {
+      SECTION_COLORS[row * GRID_SIZE + col] = palette[idx % palette.length];
+      idx++;
+    }
+  }
+}
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  render();
+}
+
+function render() {
+  const width = canvas.width;
+  const height = canvas.height;
+  const headerHeight = Math.floor(height * HEADER_HEIGHT_PERCENT);
+  const gridHeight = height - headerHeight;
+  const cellWidth = width / GRID_SIZE;
+  const cellHeight = gridHeight / GRID_SIZE;
+
+  ctx.fillStyle = CATPPUCCIN.base;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = CATPPUCCIN.mauve;
+  ctx.fillRect(0, 0, width, headerHeight);
+
+  for (let row = 0; row < GRID_SIZE; row++) {
+    for (let col = 0; col < GRID_SIZE; col++) {
+      const colorIndex = row * GRID_SIZE + col;
+      ctx.fillStyle = SECTION_COLORS[colorIndex];
+      ctx.fillRect(
+        col * cellWidth,
+        headerHeight + row * cellHeight,
+        cellWidth + 1,
+        cellHeight + 1
+      );
+    }
+  }
+}
+
+initSectionColors();
+
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
